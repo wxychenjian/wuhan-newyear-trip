@@ -198,7 +198,9 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
                   <span className="budget-row-note">{item.note}</span>
                 </div>
                 <span className="budget-row-amount">
-                  {formatCurrency(item[tier][0])} – {formatCurrency(item[tier][1])}
+                  {item[tier][0] === item[tier][1]
+                    ? formatCurrency(item[tier][0])
+                    : `${formatCurrency(item[tier][0])} – ${formatCurrency(item[tier][1])}`}
                 </span>
               </li>
             ))}

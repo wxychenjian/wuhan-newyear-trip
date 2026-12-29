@@ -29,12 +29,14 @@ const POI_QUERIES = [
   ['lihuangpi', '黎黄陂路', WUHAN_CITY],
   ['bagong', '巴公房子', WUHAN_CITY],
   ['baocheng', '保成路夜市', WUHAN_CITY],
+  ['xiaomin', '小民大排档江汉路店', WUHAN_CITY],
   ['hubei_museum', '湖北省博物馆', WUHAN_CITY],
 ];
 
 const LEGS = [
   ['homestay_to_jianghanguan', 'homestay', 'jianghanguan', WUHAN_CITY_CODE],
   ['homestay_to_lihuangpi', 'homestay', 'lihuangpi', WUHAN_CITY_CODE],
+  ['homestay_to_xiaomin', 'homestay', 'xiaomin', WUHAN_CITY_CODE],
   ['homestay_to_baocheng', 'homestay', 'baocheng', WUHAN_CITY_CODE],
   ['homestay_to_wh_ferry', 'homestay', 'wh_ferry', WUHAN_CITY_CODE],
   ['zhonghua_to_liangdaojie', 'zhonghua_ferry', 'liangdaojie', WUHAN_CITY_CODE],
