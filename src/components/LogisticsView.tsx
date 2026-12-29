@@ -21,9 +21,9 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
       <div className="logistics-block">
         <div className="section-header">
           <h2 id="logistics-heading" className="section-title">
-            {trip.origin} ⇄ {trip.destination} 高铁与选站建议
+            {trip.origin} ⇄ {trip.destination} 列车行程与换乘
           </h2>
-          <span className="section-meta">具体班次与余票以 12306 实时为准</span>
+          <span className="section-meta">以 12306 实时时刻与检票口为准</span>
         </div>
 
         <div className="logistics-grid">
@@ -36,15 +36,15 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
               <h3 className="info-card-title">{seg.route}</h3>
               <dl className="info-kv-list">
                 <div className="info-kv">
-                  <dt>建议发车</dt>
+                  <dt>发到时刻</dt>
                   <dd>{seg.recommendedWindow}</dd>
                 </div>
                 <div className="info-kv">
-                  <dt>参考时长</dt>
+                  <dt>时长 / 窗口</dt>
                   <dd>{seg.duration}</dd>
                 </div>
                 <div className="info-kv">
-                  <dt>参考票价</dt>
+                  <dt>票务参考</dt>
                   <dd>{seg.priceRef}</dd>
                 </div>
               </dl>
@@ -127,8 +127,8 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
       {/* 3. Hotel Recommendations */}
       <div className="logistics-block">
         <div className="section-header">
-          <h2 className="section-title">住宿区域推荐</h2>
-          <span className="section-meta">强烈建议连住 2 晚不搬行李</span>
+          <h2 className="section-title">住宿与出行接驳</h2>
+          <span className="section-meta">连住 2 晚不换房 · 高德实测定位接驳</span>
         </div>
 
         <div className="logistics-grid">

@@ -12,45 +12,49 @@
 const AMAP_BASE = 'https://restapi.amap.com';
 const CHANGSHA_CITY = '长沙';
 const CHANGSHA_CITY_CODE = '0731';
+const WUHAN_CITY_CODE = '027';
 const CHANGSHA_ADCODE = '430100';
 
 const POI_QUERIES = [
-  ['cs_south', '长沙南站'],
-  ['wuyi', '五一广场'],
-  ['chaozong', '潮宗街历史文化街区'],
-  ['dufu', '杜甫江阁'],
-  ['pozi', '坡子街'],
-  ['dongguashan', '冬瓜山肉肠'],
-  ['hunan_museum', '湖南博物院'],
-  ['martyrs_park', '湖南烈士公园南门'],
-  ['xie_art', '谢子龙影像艺术馆'],
-  ['lizijian_art', '李自健美术馆'],
-  ['taiping', '太平老街'],
-  ['orange_isle', '橘子洲景区'],
-  ['denggaolu', '登高路美食街'],
-  ['yuelu_academy', '岳麓书院'],
-  ['aiwan', '爱晚亭'],
+  ['hotel', '吉悦酒店长沙五一广场店', CHANGSHA_CITY],
+  ['cs_south', '长沙南站', CHANGSHA_CITY],
+  ['wuyi', '五一广场', CHANGSHA_CITY],
+  ['chaozong', '潮宗街历史文化街区', CHANGSHA_CITY],
+  ['dufu', '杜甫江阁', CHANGSHA_CITY],
+  ['pozi', '坡子街', CHANGSHA_CITY],
+  ['dongguashan', '冬瓜山肉肠', CHANGSHA_CITY],
+  ['hunan_museum', '湖南博物院', CHANGSHA_CITY],
+  ['martyrs_park', '湖南烈士公园南门', CHANGSHA_CITY],
+  ['xie_art', '谢子龙影像艺术馆', CHANGSHA_CITY],
+  ['lizijian_art', '李自健美术馆', CHANGSHA_CITY],
+  ['taiping', '太平老街', CHANGSHA_CITY],
+  ['ifs', '长沙国金中心IFS', CHANGSHA_CITY],
+  ['orange_isle', '橘子洲景区', CHANGSHA_CITY],
+  ['denggaolu', '登高路美食街', CHANGSHA_CITY],
+  ['yuelu_academy', '岳麓书院', CHANGSHA_CITY],
+  ['aiwan', '爱晚亭', CHANGSHA_CITY],
+  ['wh_station', '武汉站', '武汉'],
+  ['hk_station', '汉口站', '武汉'],
 ];
 
 const LEGS = [
-  ['d1_south_to_wuyi', 'cs_south', 'wuyi'],
-  ['d1_wuyi_to_chaozong', 'wuyi', 'chaozong'],
-  ['d1_chaozong_to_dufu', 'chaozong', 'dufu'],
-  ['d1_dufu_to_pozi', 'dufu', 'pozi'],
-  ['d1_dufu_to_dongguashan', 'dufu', 'dongguashan'],
-  ['d1_dongguashan_to_wuyi', 'dongguashan', 'wuyi'],
-  ['d2_wuyi_to_museum', 'wuyi', 'hunan_museum'],
-  ['d2_museum_to_martyrs', 'hunan_museum', 'martyrs_park'],
-  ['d2_museum_to_xie', 'hunan_museum', 'xie_art'],
-  ['d2_xie_to_lizijian', 'xie_art', 'lizijian_art'],
-  ['d2_xie_to_taiping', 'xie_art', 'taiping'],
-  ['d2_taiping_to_wuyi', 'taiping', 'wuyi'],
-  ['d3_wuyi_to_orange', 'wuyi', 'orange_isle'],
-  ['d3_orange_to_denggaolu', 'orange_isle', 'denggaolu'],
-  ['d3_denggaolu_to_yuelu', 'denggaolu', 'yuelu_academy'],
-  ['d3_yuelu_to_aiwan', 'yuelu_academy', 'aiwan'],
-  ['d3_yuelu_to_wuyi', 'yuelu_academy', 'wuyi'],
-  ['d3_wuyi_to_south', 'wuyi', 'cs_south'],
+  ['cs_south_to_hotel', 'cs_south', 'hotel', CHANGSHA_CITY_CODE],
+  ['hotel_to_chaozong', 'hotel', 'chaozong', CHANGSHA_CITY_CODE],
+  ['d1_chaozong_to_dufu', 'chaozong', 'dufu', CHANGSHA_CITY_CODE],
+  ['d1_dufu_to_pozi', 'dufu', 'pozi', CHANGSHA_CITY_CODE],
+  ['pozi_to_hotel', 'pozi', 'hotel', CHANGSHA_CITY_CODE],
+  ['dongguashan_to_hotel', 'dongguashan', 'hotel', CHANGSHA_CITY_CODE],
+  ['hotel_to_museum', 'hotel', 'hunan_museum', CHANGSHA_CITY_CODE],
+  ['d2_museum_to_martyrs', 'hunan_museum', 'martyrs_park', CHANGSHA_CITY_CODE],
+  ['museum_to_yuelu', 'hunan_museum', 'yuelu_academy', CHANGSHA_CITY_CODE],
+  ['d2_museum_to_xie', 'hunan_museum', 'xie_art', CHANGSHA_CITY_CODE],
+  ['d2_xie_to_lizijian', 'xie_art', 'lizijian_art', CHANGSHA_CITY_CODE],
+  ['yuelu_to_taiping', 'yuelu_academy', 'taiping', CHANGSHA_CITY_CODE],
+  ['ifs_to_hotel', 'ifs', 'hotel', CHANGSHA_CITY_CODE],
+  ['hotel_to_orange', 'hotel', 'orange_isle', CHANGSHA_CITY_CODE],
+  ['orange_to_hotel', 'orange_isle', 'hotel', CHANGSHA_CITY_CODE],
+  ['hotel_to_cs_south', 'hotel', 'cs_south', CHANGSHA_CITY_CODE],
+  ['wh_to_hk', 'wh_station', 'hk_station', WUHAN_CITY_CODE],
 ];
 
 function getApiKey() {
@@ -107,10 +111,10 @@ async function runCheck(apiKey) {
 
 async function runFull(apiKey) {
   const pois = {};
-  for (const [id, keywords] of POI_QUERIES) {
+  for (const [id, keywords, city] of POI_QUERIES) {
     const res = await amapGet(
       '/v3/place/text',
-      { keywords, city: CHANGSHA_CITY, citylimit: 'true', offset: 3, page: 1 },
+      { keywords, city, citylimit: 'true', offset: 3, page: 1 },
       apiKey,
     );
     const top = res.pois?.[0];
@@ -131,7 +135,7 @@ async function runFull(apiKey) {
   );
 
   const legs = {};
-  for (const [legId, srcId, dstId] of LEGS) {
+  for (const [legId, srcId, dstId, cityCode] of LEGS) {
     const src = pois[srcId];
     const dst = pois[dstId];
     if (!src || !dst) continue;
@@ -148,8 +152,8 @@ async function runFull(apiKey) {
       {
         origin: src.location,
         destination: dst.location,
-        city1: CHANGSHA_CITY_CODE,
-        city2: CHANGSHA_CITY_CODE,
+        city1: cityCode,
+        city2: cityCode,
         strategy: '0',
         show_fields: 'cost',
       },
