@@ -1,0 +1,53 @@
+{
+  "entities": {
+    "ChecklistItem": {
+      "title": "Checklist Item",
+      "description": "Per-user trip preparation checklist item synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this checklist item.",
+          "maxLength": 128
+        },
+        "text": {
+          "type": "string",
+          "description": "Checklist item description shown to the user.",
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "description": "Item category label.",
+          "enum": ["行前预约", "穿衣保暖", "随身必备"]
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Whether the item has been completed."
+        },
+        "isCustom": {
+          "type": "boolean",
+          "description": "Whether the item was added by the user rather than seeded from defaults."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index between 0 and 10000."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Firestore server timestamp recorded when the item was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Firestore server timestamp recorded when the item was last updated."
+        }
+      },
+      "required": ["ownerId", "text", "category", "done", "isCustom", "order", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/checklistItems/{itemId}": {
+      "schema": "ChecklistItem",
+      "description": "Flat collection of owner-scoped trip checklist items."
+    }
+  }
+}

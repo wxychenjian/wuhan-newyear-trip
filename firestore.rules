@@ -1,0 +1,85 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// Collection checklistItems (ID: string, e.g. {uid}_{defaultId} or auto-generated ID)
+//   - ownerId: string (required, immutable, 1..128 chars, must equal request.auth.uid)
+//   - text: string (required, 1..120 chars)
+//   - category: string (required, enum: '行前预约' | '穿衣保暖' | '随身必备')
+//   - done: bool (required)
+//   - isCustom: bool (required, immutable)
+//   - order: number (required, 0 <= order <= 10000)
+//   - createdAt: timestamp (required, immutable)
+//   - updatedAt: timestamp (required)
+//
+// Access Matrix:
+// Collection checklistItems:
+//   - get, list: authenticated owner only (resource.data.ownerId == request.auth.uid)
+//   - create: authenticated owner only (request.resource.data.ownerId == request.auth.uid) + schema validation
+//   - update: authenticated owner only + immutable ['ownerId', 'isCustom', 'createdAt'] + schema validation
+//   - delete: authenticated owner only (resource.data.ownerId == request.auth.uid)
+// All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidChecklistCategory(category) {
+      return category is string
+        && category in ['行前预约', '穿衣保暖', '随身必备'];
+    }
+
+    function isValidChecklistItem(data) {
+      return hasRequiredFields(['ownerId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && data.text is string
+        && data.text.size() >= 1
+        && data.text.size() <= 120
+        && isValidChecklistCategory(data.category)
+        && data.done is bool
+        && data.isCustom is bool
+        && data.order is number
+        && data.order >= 0
+        && data.order <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /checklistItems/{itemId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidChecklistItem(request.resource.data);
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'isCustom', 'createdAt'])
+        && isValidChecklistItem(request.resource.data);
+
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -18,6 +18,9 @@
 - `src/types/trip.ts`：行程、美食、清单等 TypeScript 类型定义
 - `src/data/tripData.ts`：合肥南往返武汉 2027 元旦夫妻 3 天 2 晚详细攻略数据（后续可直接扩充或替换为 API）
 - `src/components/`：页面模块组件（`TopHeader`、`HeroBanner`、`ItineraryView`、`LogisticsView`、`FoodView`、`ChecklistView`、`BottomNav`）
+- `src/lib/firebase.ts`：Firebase Auth（Google 登录）与 Firestore Enterprise 初始化及错误处理
+- `server.js` / `.gcloudignore`：Cloud Run 生产静态与 SPA 回退服务及打包忽略配置
+- `firebase-blueprint.json` / `firestore.rules`：云端清单数据模型与按所有者隔离的安全规则
 - `.agents/environment.json`：云端环境自动安装配置（`npm ci`）
 - `.github/workflows/ci.yml`：CI 检查流程（`lint`、`tsc --noEmit`、`build`）
 
