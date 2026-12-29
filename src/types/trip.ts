@@ -8,6 +8,44 @@ export interface TripOverviewItem {
   value: string;
 }
 
+export type AmapNavMode = 'bus' | 'car' | 'walk';
+
+export interface RouteLeg {
+  fromName: string;
+  fromCoord: string;
+  toName: string;
+  toCoord: string;
+  recommendedMode: AmapNavMode;
+  recommendedLabel: string;
+  alternativeLabel?: string;
+  reason?: string;
+}
+
+export type WeatherSeverity = 'clear' | 'cloudy' | 'sleet';
+
+export interface DayWeather {
+  dateLabel: string;
+  condition: string;
+  tempRange: string;
+  wind: string;
+  precipNote: string;
+  sunTimes: string;
+  strategy: string;
+  outfit: string;
+  severity: WeatherSeverity;
+}
+
+export interface TrainCandidate {
+  code: string;
+  departTime: string;
+  departStation: string;
+  arriveTime: string;
+  arriveStation: string;
+  duration: string;
+  priceRef: string;
+  tag?: string;
+}
+
 export interface ScheduleItem {
   id: string;
   time: string;
@@ -19,6 +57,7 @@ export interface ScheduleItem {
   tip: string;
   bookingRequired?: boolean;
   coupleNote?: string;
+  routeLeg?: RouteLeg;
 }
 
 export interface ItineraryDay {
@@ -31,6 +70,8 @@ export interface ItineraryDay {
   areaRoute: string;
   description: string;
   items: ScheduleItem[];
+  weather?: DayWeather;
+  dailyRouteTotal?: string;
 }
 
 export interface TrainSegment {
@@ -42,6 +83,7 @@ export interface TrainSegment {
   duration: string;
   priceRef: string;
   tip: string;
+  candidates?: TrainCandidate[];
 }
 
 export interface StationComparison {
@@ -127,6 +169,8 @@ export interface BuiltInTripGuide {
   foodSpots: FoodSpot[];
   defaultChecklist: ChecklistItem[];
   footerNote: string;
+  weatherUpdatedAt?: string;
+  weatherSummary?: string;
 }
 
 export interface CustomTrip {

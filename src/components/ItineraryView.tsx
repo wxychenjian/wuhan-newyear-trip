@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { buildAmapNavUrl } from '../lib/amap';
 import type { ItineraryDay } from '../types/trip';
 
 interface ItineraryViewProps {
@@ -38,6 +39,11 @@ export function ItineraryView({ days }: ItineraryViewProps) {
               <span className="day-tab-date">
                 {day.date} {day.weekday}
               </span>
+              {day.weather && (
+                <span className={`day-tab-weather is-${day.weather.severity}`}>
+                  {day.weather.tempRange} {day.weather.condition}
+                </span>
+              )}
             </button>
           );
         })}
@@ -51,7 +57,39 @@ export function ItineraryView({ days }: ItineraryViewProps) {
           <span className="tag-pace">{currentDay.pace}</span>
         </div>
         <p className="day-summary-route">{currentDay.areaRoute}</p>
+        {currentDay.dailyRouteTotal && (
+          <p className="day-summary-commute">{currentDay.dailyRouteTotal}</p>
+        )}
         <p className="day-summary-desc">{currentDay.description}</p>
+
+        {currentDay.weather && (
+          <div
+            className={`weather-banner is-${currentDay.weather.severity}`}
+            role="region"
+            aria-label={`${currentDay.date}天气与穿衣建议`}
+          >
+            <div className="weather-banner-head">
+              <div className="weather-banner-main">
+                <span className={`weather-pill is-${currentDay.weather.severity}`}>
+                  {currentDay.weather.condition}
+                </span>
+                <strong className="weather-banner-temp">{currentDay.weather.tempRange}</strong>
+              </div>
+              <span className="weather-banner-meta">
+                {currentDay.weather.wind} · {currentDay.weather.sunTimes}
+              </span>
+            </div>
+            <p className="weather-banner-precip">{currentDay.weather.precipNote}</p>
+            <p className="weather-banner-line">
+              <strong>行程策略：</strong>
+              {currentDay.weather.strategy}
+            </p>
+            <p className="weather-banner-line">
+              <strong>穿衣准备：</strong>
+              {currentDay.weather.outfit}
+            </p>
+          </div>
+        )}
       </div>
 
       <ol className="timeline">
@@ -70,7 +108,32 @@ export function ItineraryView({ days }: ItineraryViewProps) {
                   <span className="tag-cost">{item.cost}</span>
                 </div>
               </div>
-              <p className="timeline-transport">交通：{item.transport}</p>
+              {item.routeLeg ? (
+                <div className="route-leg-box">
+                  <div className="route-leg-head">
+                    <div className="route-leg-primary-row">
+                      <span className="tag-amap">高德算路</span>
+                      <span className="route-leg-primary">{item.routeLeg.recommendedLabel}</span>
+                    </div>
+                    <a
+                      className="amap-nav-link"
+                      href={buildAmapNavUrl(item.routeLeg)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      高德一键导航 ↗
+                    </a>
+                  </div>
+                  {item.routeLeg.alternativeLabel && (
+                    <p className="route-leg-sub">备选：{item.routeLeg.alternativeLabel}</p>
+                  )}
+                  {item.routeLeg.reason && (
+                    <p className="route-leg-sub">建议：{item.routeLeg.reason}</p>
+                  )}
+                </div>
+              ) : (
+                <p className="timeline-transport">交通：{item.transport}</p>
+              )}
               <p className="timeline-card-tip">{item.tip}</p>
               {item.coupleNote && (
                 <p className="timeline-couple-note">

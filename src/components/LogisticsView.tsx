@@ -48,6 +48,26 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
                   <dd>{seg.priceRef}</dd>
                 </div>
               </dl>
+              {seg.candidates && seg.candidates.length > 0 && (
+                <div className="train-candidates" aria-label={`${seg.direction}推荐车次`}>
+                  {seg.candidates.map((train) => (
+                    <div key={train.code} className="train-candidate-row">
+                      <div className="train-candidate-left">
+                        <span className="train-code-badge">{train.code}</span>
+                        <span className="train-times">
+                          {train.departTime} {train.departStation} → {train.arriveTime}{' '}
+                          {train.arriveStation}
+                        </span>
+                      </div>
+                      <div className="train-meta">
+                        <span>{train.duration}</span>
+                        <strong className="train-price">{train.priceRef}</strong>
+                        {train.tag && <span className="tag-category">{train.tag}</span>}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <p className="info-card-desc">{seg.tip}</p>
             </article>
           ))}
@@ -70,7 +90,41 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
         </div>
       </div>
 
-      {/* 2. Hotel Recommendations */}
+      {/* 2. Official Weather & Packing Overview */}
+      {trip.itinerary.some((day) => day.weather) && (
+        <div className="logistics-block">
+          <div className="section-header">
+            <h2 className="section-title">元旦 3 天官方天气与穿衣准备</h2>
+            {trip.weatherUpdatedAt && <span className="section-meta">{trip.weatherUpdatedAt}</span>}
+          </div>
+
+          {trip.weatherSummary && <p className="weather-overview-note">{trip.weatherSummary}</p>}
+
+          <div className="weather-grid">
+            {trip.itinerary.map((day) => {
+              if (!day.weather) return null;
+              return (
+                <article key={day.day} className={`weather-card is-${day.weather.severity}`}>
+                  <div className="weather-card-head">
+                    <span className="weather-card-date">{day.weather.dateLabel}</span>
+                    <span className={`weather-pill is-${day.weather.severity}`}>
+                      {day.weather.condition}
+                    </span>
+                  </div>
+                  <p className="weather-card-temp">{day.weather.tempRange}</p>
+                  <p className="weather-card-precip">{day.weather.precipNote}</p>
+                  <p className="weather-card-outfit">
+                    <strong>穿衣：</strong>
+                    {day.weather.outfit}
+                  </p>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* 3. Hotel Recommendations */}
       <div className="logistics-block">
         <div className="section-header">
           <h2 className="section-title">住宿区域推荐</h2>
