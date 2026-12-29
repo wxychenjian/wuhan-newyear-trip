@@ -1,35 +1,102 @@
-export type TabId = 'itinerary' | 'food' | 'checklist';
+export type TabId = 'itinerary' | 'logistics' | 'food' | 'checklist';
+
+export interface TripOverviewItem {
+  id: string;
+  label: string;
+  value: string;
+}
 
 export interface ScheduleItem {
   id: string;
   time: string;
+  duration: string;
   title: string;
   district: string;
+  transport: string;
+  cost: string;
   tip: string;
+  bookingRequired?: boolean;
+  coupleNote?: string;
 }
 
 export interface ItineraryDay {
   day: number;
   label: string;
   date: string;
+  weekday: string;
   theme: string;
+  pace: string;
+  areaRoute: string;
   description: string;
   items: ScheduleItem[];
 }
 
-export type FoodCategory = '全部' | '过早' | '正餐' | '小吃夜市';
+export interface TrainSegment {
+  id: string;
+  direction: string;
+  dateLabel: string;
+  route: string;
+  recommendedWindow: string;
+  duration: string;
+  priceRef: string;
+  tip: string;
+}
+
+export interface StationComparison {
+  id: string;
+  station: string;
+  badge: string;
+  metro: string;
+  pros: string;
+  bestFor: string;
+}
+
+export interface HotelArea {
+  id: string;
+  area: string;
+  tag: string;
+  transport: string;
+  priceRef: string;
+  why: string;
+}
+
+export type BudgetTier = 'comfort' | 'upscale';
+
+export interface BudgetItem {
+  id: string;
+  label: string;
+  note: string;
+  comfort: [number, number];
+  upscale: [number, number];
+}
+
+export interface PracticalTip {
+  id: string;
+  tag: string;
+  title: string;
+  detail: string;
+  urgent?: boolean;
+}
+
+export type FoodCategory = '全部' | '过早' | '湖北正餐' | '夜宵小吃' | '伴手礼';
 
 export interface FoodSpot {
   id: string;
   name: string;
   category: Exclude<FoodCategory, '全部'>;
   neighborhood: string;
+  bestTime: string;
+  priceForTwo: string;
   tip: string;
+  orderTip: string;
 }
+
+export type ChecklistCategory = '行前预约' | '穿衣保暖' | '随身必备';
 
 export interface ChecklistItem {
   id: string;
   text: string;
+  category: ChecklistCategory;
   done: boolean;
   isCustom?: boolean;
 }

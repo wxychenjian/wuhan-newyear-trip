@@ -16,8 +16,8 @@
 - `src/styles/tokens.css`：颜色、字体、间距、圆角、阴影与触控尺寸设计令牌
 - `src/index.css`：基础重置、响应式布局及组件样式
 - `src/types/trip.ts`：行程、美食、清单等 TypeScript 类型定义
-- `src/data/tripData.ts`：武汉元旦游初始结构化数据（后续需求可直接从这里扩充或替换为 API）
-- `src/components/`：页面模块组件（`TopHeader`、`HeroBanner`、`ItineraryView`、`FoodView`、`ChecklistView`、`BottomNav`）
+- `src/data/tripData.ts`：合肥南往返武汉 2027 元旦夫妻 3 天 2 晚详细攻略数据（后续可直接扩充或替换为 API）
+- `src/components/`：页面模块组件（`TopHeader`、`HeroBanner`、`ItineraryView`、`LogisticsView`、`FoodView`、`ChecklistView`、`BottomNav`）
 - `.agents/environment.json`：云端环境自动安装配置（`npm ci`）
 - `.github/workflows/ci.yml`：CI 检查流程（`lint`、`tsc --noEmit`、`build`）
 

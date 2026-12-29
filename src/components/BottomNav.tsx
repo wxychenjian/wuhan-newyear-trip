@@ -23,6 +23,22 @@ export function BottomNav({ activeTab, onSelectTab }: BottomNavProps) {
       </button>
 
       <button
+        id="mobile-tab-logistics"
+        type="button"
+        className="bottom-nav-btn"
+        aria-current={activeTab === 'logistics' ? 'page' : undefined}
+        onClick={() => onSelectTab('logistics')}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="5" y="3" width="14" height="14" rx="3" />
+          <path d="M5 11h14M9 17l-2 4M15 17l2 4" />
+          <circle cx="9" cy="14" r="1" fill="currentColor" stroke="none" />
+          <circle cx="15" cy="14" r="1" fill="currentColor" stroke="none" />
+        </svg>
+        <span>交通</span>
+      </button>
+
+      <button
         id="mobile-tab-food"
         type="button"
         className="bottom-nav-btn"

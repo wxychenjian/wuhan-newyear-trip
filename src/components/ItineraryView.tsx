@@ -10,9 +10,9 @@ export function ItineraryView() {
     <section className="view-panel" aria-labelledby="itinerary-heading">
       <div className="section-header">
         <h2 id="itinerary-heading" className="section-title">
-          每日行程草案
+          三日详细行程
         </h2>
-        <span className="section-meta">点击切换查看 3 天参考动线</span>
+        <span className="section-meta">夫妻慢节奏 · 动线顺路不折返</span>
       </div>
 
       <div className="day-tabs" role="group" aria-label="选择日期">
@@ -28,16 +28,22 @@ export function ItineraryView() {
               onClick={() => setSelectedDay(day.day)}
             >
               <span className="day-tab-label">{day.label}</span>
-              <span className="day-tab-date">{day.date}</span>
+              <span className="day-tab-date">
+                {day.date} {day.weekday}
+              </span>
             </button>
           );
         })}
       </div>
 
       <div className="day-summary">
-        <h3 className="day-summary-title">
-          {currentDay.date} · {currentDay.theme}
-        </h3>
+        <div className="day-summary-head">
+          <h3 className="day-summary-title">
+            {currentDay.date} {currentDay.weekday} · {currentDay.theme}
+          </h3>
+          <span className="tag-pace">{currentDay.pace}</span>
+        </div>
+        <p className="day-summary-route">{currentDay.areaRoute}</p>
         <p className="day-summary-desc">{currentDay.description}</p>
       </div>
 
@@ -46,13 +52,25 @@ export function ItineraryView() {
           <li key={item.id} className="timeline-item">
             <div className="timeline-time-col">
               <span className="timeline-time">{item.time}</span>
+              <span className="timeline-duration">{item.duration}</span>
             </div>
             <article className="timeline-card">
               <div className="timeline-card-head">
                 <h4 className="timeline-card-title">{item.title}</h4>
-                <span className="tag-district">{item.district}</span>
+                <div className="timeline-meta-row">
+                  {item.bookingRequired && <span className="tag-booking">必预约</span>}
+                  <span className="tag-district">{item.district}</span>
+                  <span className="tag-cost">{item.cost}</span>
+                </div>
               </div>
+              <p className="timeline-transport">交通：{item.transport}</p>
               <p className="timeline-card-tip">{item.tip}</p>
+              {item.coupleNote && (
+                <p className="timeline-couple-note">
+                  <strong>双人贴士：</strong>
+                  {item.coupleNote}
+                </p>
+              )}
             </article>
           </li>
         ))}

@@ -7,6 +7,7 @@ interface TopHeaderProps {
 
 const NAV_ITEMS: Array<{ id: TabId; label: string }> = [
   { id: 'itinerary', label: '行程' },
+  { id: 'logistics', label: '交通住宿' },
   { id: 'food', label: '美食' },
   { id: 'checklist', label: '清单' },
 ];
@@ -20,7 +21,7 @@ export function TopHeader({ activeTab, onSelectTab }: TopHeaderProps) {
             汉
           </span>
           <span className="brand-title">武汉元旦游</span>
-          <span className="brand-date">2027 元旦</span>
+          <span className="brand-date">2027 · 合肥出发</span>
         </div>
 
         <nav className="desktop-nav" aria-label="主导航">
