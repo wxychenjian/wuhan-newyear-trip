@@ -10,54 +10,39 @@
  */
 
 const AMAP_BASE = 'https://restapi.amap.com';
-const CHANGSHA_CITY = '长沙';
-const CHANGSHA_CITY_CODE = '0731';
+const HEFEI_CITY = '合肥';
+const WUHAN_CITY = '武汉';
 const WUHAN_CITY_CODE = '027';
-const CHANGSHA_ADCODE = '430100';
+const WUHAN_ADCODE = '420100';
 
 const POI_QUERIES = [
-  ['hotel', '吉悦酒店长沙五一广场店', CHANGSHA_CITY],
-  ['cs_south', '长沙南站', CHANGSHA_CITY],
-  ['wuyi', '五一广场', CHANGSHA_CITY],
-  ['chaozong', '潮宗街历史文化街区', CHANGSHA_CITY],
-  ['dufu', '杜甫江阁', CHANGSHA_CITY],
-  ['pozi', '坡子街', CHANGSHA_CITY],
-  ['dongguashan', '冬瓜山肉肠', CHANGSHA_CITY],
-  ['hunan_museum', '湖南博物院', CHANGSHA_CITY],
-  ['jiandu', '长沙简牍博物馆', CHANGSHA_CITY],
-  ['tianxinge', '天心阁', CHANGSHA_CITY],
-  ['wenheyou', '长沙文和友(海信广场店)', CHANGSHA_CITY],
-  ['martyrs_park', '湖南烈士公园南门', CHANGSHA_CITY],
-  ['xie_art', '谢子龙影像艺术馆', CHANGSHA_CITY],
-  ['lizijian_art', '李自健美术馆', CHANGSHA_CITY],
-  ['taiping', '太平老街', CHANGSHA_CITY],
-  ['ifs', '长沙国金中心IFS', CHANGSHA_CITY],
-  ['orange_isle', '橘子洲景区', CHANGSHA_CITY],
-  ['denggaolu', '登高路美食街', CHANGSHA_CITY],
-  ['yuelu_academy', '岳麓书院', CHANGSHA_CITY],
-  ['aiwan', '爱晚亭', CHANGSHA_CITY],
-  ['wh_station', '武汉站', '武汉'],
-  ['hk_station', '汉口站', '武汉'],
+  ['hefei', '合肥市人民政府', HEFEI_CITY],
+  ['homestay', '宝利金国际广场', WUHAN_CITY],
+  ['jianghanguan', '江汉关博物馆', WUHAN_CITY],
+  ['wh_ferry', '武汉轮渡武汉关码头', WUHAN_CITY],
+  ['zhonghua_ferry', '中华路1号码头', WUHAN_CITY],
+  ['liangdaojie', '粮道街', WUHAN_CITY],
+  ['yellow_crane', '黄鹤楼公园', WUHAN_CITY],
+  ['xinhai', '辛亥革命博物院北区', WUHAN_CITY],
+  ['donghu_lidao', '东湖绿道梨园广场', WUHAN_CITY],
+  ['wansongyuan', '万松园雪松路美食街', WUHAN_CITY],
+  ['lihuangpi', '黎黄陂路', WUHAN_CITY],
+  ['bagong', '巴公房子', WUHAN_CITY],
+  ['baocheng', '保成路夜市', WUHAN_CITY],
+  ['hubei_museum', '湖北省博物馆', WUHAN_CITY],
 ];
 
 const LEGS = [
-  ['cs_south_to_hotel', 'cs_south', 'hotel', CHANGSHA_CITY_CODE],
-  ['hotel_to_chaozong', 'hotel', 'chaozong', CHANGSHA_CITY_CODE],
-  ['d1_chaozong_to_dufu', 'chaozong', 'dufu', CHANGSHA_CITY_CODE],
-  ['d1_dufu_to_pozi', 'dufu', 'pozi', CHANGSHA_CITY_CODE],
-  ['pozi_to_hotel', 'pozi', 'hotel', CHANGSHA_CITY_CODE],
-  ['dongguashan_to_hotel', 'dongguashan', 'hotel', CHANGSHA_CITY_CODE],
-  ['hotel_to_jiandu', 'hotel', 'jiandu', CHANGSHA_CITY_CODE],
-  ['jiandu_to_tianxinge', 'jiandu', 'tianxinge', CHANGSHA_CITY_CODE],
-  ['tianxinge_to_xie', 'tianxinge', 'xie_art', CHANGSHA_CITY_CODE],
-  ['d2_xie_to_lizijian', 'xie_art', 'lizijian_art', CHANGSHA_CITY_CODE],
-  ['xie_to_wenheyou', 'xie_art', 'wenheyou', CHANGSHA_CITY_CODE],
-  ['wenheyou_to_hotel', 'wenheyou', 'hotel', CHANGSHA_CITY_CODE],
-  ['ifs_to_hotel', 'ifs', 'hotel', CHANGSHA_CITY_CODE],
-  ['hotel_to_orange', 'hotel', 'orange_isle', CHANGSHA_CITY_CODE],
-  ['orange_to_hotel', 'orange_isle', 'hotel', CHANGSHA_CITY_CODE],
-  ['hotel_to_cs_south', 'hotel', 'cs_south', CHANGSHA_CITY_CODE],
-  ['wh_to_hk', 'wh_station', 'hk_station', WUHAN_CITY_CODE],
+  ['homestay_to_jianghanguan', 'homestay', 'jianghanguan', WUHAN_CITY_CODE],
+  ['homestay_to_lihuangpi', 'homestay', 'lihuangpi', WUHAN_CITY_CODE],
+  ['homestay_to_baocheng', 'homestay', 'baocheng', WUHAN_CITY_CODE],
+  ['homestay_to_wh_ferry', 'homestay', 'wh_ferry', WUHAN_CITY_CODE],
+  ['zhonghua_to_liangdaojie', 'zhonghua_ferry', 'liangdaojie', WUHAN_CITY_CODE],
+  ['liangdaojie_to_yellow_crane', 'liangdaojie', 'yellow_crane', WUHAN_CITY_CODE],
+  ['yellow_crane_to_donghu', 'yellow_crane', 'donghu_lidao', WUHAN_CITY_CODE],
+  ['donghu_to_wansongyuan', 'donghu_lidao', 'wansongyuan', WUHAN_CITY_CODE],
+  ['wansongyuan_to_homestay', 'wansongyuan', 'homestay', WUHAN_CITY_CODE],
+  ['homestay_to_hubei_museum', 'homestay', 'hubei_museum', WUHAN_CITY_CODE],
 ];
 
 function getApiKey() {
@@ -96,17 +81,17 @@ function sleep(ms) {
 async function runCheck(apiKey) {
   const data = await amapGet(
     '/v3/geocode/geo',
-    { address: '长沙南站', city: CHANGSHA_CITY },
+    { address: '宝利金国际广场', city: WUHAN_CITY },
     apiKey,
   );
   const first = data.geocodes?.[0];
   if (!first?.location) {
-    throw new Error('Geocode check returned no coordinates for 长沙南站.');
+    throw new Error('Geocode check returned no coordinates for 宝利金国际广场.');
   }
   console.log(
     JSON.stringify({
       ok: true,
-      poi: first.formatted_address || '长沙南站',
+      poi: first.formatted_address || '宝利金国际广场',
       location: first.location,
     }),
   );
@@ -133,7 +118,7 @@ async function runFull(apiKey) {
 
   const weather = await amapGet(
     '/v3/weather/weatherInfo',
-    { city: CHANGSHA_ADCODE, extensions: 'all' },
+    { city: WUHAN_ADCODE, extensions: 'all' },
     apiKey,
   );
 

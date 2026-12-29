@@ -7,6 +7,7 @@ interface TopHeaderProps {
   activeTab: TabId;
   onToggleHub: () => void;
   onSelectTab: (tab: TabId) => void;
+  onOpenPoster?: () => void;
 }
 
 const BUILTIN_NAV_ITEMS: Array<{ id: TabId; label: string }> = [
@@ -23,6 +24,7 @@ export function TopHeader({
   activeTab,
   onToggleHub,
   onSelectTab,
+  onOpenPoster,
 }: TopHeaderProps) {
   return (
     <header className="top-header">
@@ -44,23 +46,35 @@ export function TopHeader({
         </div>
 
         {viewMode === 'trip' && !isCustomTrip && (
-          <nav className="desktop-nav" aria-label="主导航">
-            {BUILTIN_NAV_ITEMS.map((item) => {
-              const isActive = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  id={`desktop-tab-${item.id}`}
-                  type="button"
-                  className="desktop-nav-btn"
-                  aria-current={isActive ? 'page' : undefined}
-                  onClick={() => onSelectTab(item.id)}
-                >
-                  {item.label}
-                </button>
-              );
-            })}
-          </nav>
+          <div className="header-actions">
+            <nav className="desktop-nav" aria-label="主导航">
+              {BUILTIN_NAV_ITEMS.map((item) => {
+                const isActive = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    id={`desktop-tab-${item.id}`}
+                    type="button"
+                    className="desktop-nav-btn"
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => onSelectTab(item.id)}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </nav>
+            {onOpenPoster && (
+              <button
+                id="header-poster-btn"
+                type="button"
+                className="header-poster-btn"
+                onClick={onOpenPoster}
+              >
+                长海报
+              </button>
+            )}
+          </div>
         )}
 
         {viewMode === 'trip' && isCustomTrip && (

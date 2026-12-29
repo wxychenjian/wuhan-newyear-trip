@@ -12,18 +12,21 @@ function formatCurrency(value: number): string {
 export function LogisticsView({ trip }: LogisticsViewProps) {
   const [tier, setTier] = useState<BudgetTier>('comfort');
 
+  const travelerCount = trip.travelerCount ?? 2;
   const totalMin = trip.budgetItems.reduce((sum, item) => sum + item[tier][0], 0);
   const totalMax = trip.budgetItems.reduce((sum, item) => sum + item[tier][1], 0);
 
   return (
     <section className="view-panel logistics-stack" aria-labelledby="logistics-heading">
-      {/* 1. Train & Stations */}
+      {/* 1. Self-Drive / Transit Routes */}
       <div className="logistics-block">
         <div className="section-header">
           <h2 id="logistics-heading" className="section-title">
-            {trip.origin} ⇄ {trip.destination} 列车行程与换乘
+            {trip.transportSectionTitle ?? `${trip.origin} ⇄ ${trip.destination} 交通与高速`}
           </h2>
-          <span className="section-meta">以 12306 实时时刻与检票口为准</span>
+          <span className="section-meta">
+            {trip.transportSectionMeta ?? '高德实测距离、时长与过路费'}
+          </span>
         </div>
 
         <div className="logistics-grid">
@@ -36,20 +39,20 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
               <h3 className="info-card-title">{seg.route}</h3>
               <dl className="info-kv-list">
                 <div className="info-kv">
-                  <dt>发到时刻</dt>
+                  <dt>{seg.windowLabel ?? '发到时刻'}</dt>
                   <dd>{seg.recommendedWindow}</dd>
                 </div>
                 <div className="info-kv">
-                  <dt>时长 / 窗口</dt>
+                  <dt>{seg.durationLabel ?? '时长 / 窗口'}</dt>
                   <dd>{seg.duration}</dd>
                 </div>
                 <div className="info-kv">
-                  <dt>票务参考</dt>
+                  <dt>{seg.priceLabel ?? '费用参考'}</dt>
                   <dd>{seg.priceRef}</dd>
                 </div>
               </dl>
               {seg.candidates && seg.candidates.length > 0 && (
-                <div className="train-candidates" aria-label={`${seg.direction}推荐车次`}>
+                <div className="train-candidates" aria-label={`${seg.direction}行程节点`}>
                   {seg.candidates.map((train) => (
                     <div key={train.code} className="train-candidate-row">
                       <div className="train-candidate-left">
@@ -69,6 +72,18 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
                 </div>
               )}
               <p className="info-card-desc">{seg.tip}</p>
+              {seg.navUrl && (
+                <div className="info-card-nav">
+                  <a
+                    className="amap-nav-link"
+                    href={seg.navUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    高德一键导航 ↗
+                  </a>
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -124,11 +139,11 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
         </div>
       )}
 
-      {/* 3. Hotel Recommendations */}
+      {/* 3. Hotel & Parking */}
       <div className="logistics-block">
         <div className="section-header">
-          <h2 className="section-title">住宿与出行接驳</h2>
-          <span className="section-meta">连住 2 晚不换房 · 高德实测定位接驳</span>
+          <h2 className="section-title">江景套房与停车攻略</h2>
+          <span className="section-meta">连住 2 晚不换房 · 高德实测车库位置</span>
         </div>
 
         <div className="logistics-grid">
@@ -148,7 +163,7 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
         </div>
       </div>
 
-      {/* 3. Budget Estimator */}
+      {/* 4. Budget Estimator */}
       <div className="logistics-block">
         <div className="section-header">
           <h2 className="section-title">{trip.travelers}预算参考</h2>
@@ -191,10 +206,12 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
 
           <div className="budget-total-row">
             <div>
-              <span className="budget-total-label">双人总计估算</span>
+              <span className="budget-total-label">
+                {trip.totalBudgetLabel ?? `${trip.travelers}总计估算`}
+              </span>
               <span className="budget-total-sub">
-                人均约 {formatCurrency(Math.round(totalMin / 2))} –{' '}
-                {formatCurrency(Math.round(totalMax / 2))}
+                人均约 {formatCurrency(Math.round(totalMin / travelerCount))} –{' '}
+                {formatCurrency(Math.round(totalMax / travelerCount))}
               </span>
             </div>
             <span id="budget-total-amount" className="budget-total-amount">
@@ -204,10 +221,10 @@ export function LogisticsView({ trip }: LogisticsViewProps) {
         </div>
       </div>
 
-      {/* 4. Practical & Booking Tips */}
+      {/* 5. Practical & Closure Alerts */}
       <div className="logistics-block">
         <div className="section-header">
-          <h2 className="section-title">必预约与避坑贴士</h2>
+          <h2 className="section-title">闭园避雷与自驾贴士</h2>
           <span className="section-meta">出发前重点核对这 {trip.practicalTips.length} 条</span>
         </div>
 

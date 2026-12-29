@@ -59,7 +59,7 @@ function customDocId(uid: string, tripId: string): string {
 export function ChecklistView({
   tripId,
   defaultItems,
-  heading = '双人行前与预约清单',
+  heading = '行前与预约清单',
   noteText = '提示：默认清单按当前旅途定制；登录后的勾选与自定义事项仅本人账号可见并按旅途隔离保存。',
   user,
   onRequestSignIn,

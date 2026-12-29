@@ -2,9 +2,10 @@ import type { BuiltInTripGuide } from '../types/trip';
 
 interface HeroBannerProps {
   trip: BuiltInTripGuide;
+  onOpenPoster?: () => void;
 }
 
-export function HeroBanner({ trip }: HeroBannerProps) {
+export function HeroBanner({ trip, onOpenPoster }: HeroBannerProps) {
   return (
     <section className="hero-section" aria-label="行程概览">
       <div className="hero-card">
@@ -15,7 +16,19 @@ export function HeroBanner({ trip }: HeroBannerProps) {
           loading="eager"
         />
         <div className="hero-scrim">
-          <p className="hero-kicker">{trip.heroKicker}</p>
+          <div className="hero-top-row">
+            <p className="hero-kicker">{trip.heroKicker}</p>
+            {trip.posterImage && onOpenPoster && (
+              <button
+                id="open-poster-btn"
+                type="button"
+                className="hero-poster-btn"
+                onClick={onOpenPoster}
+              >
+                查看 / 保存长海报
+              </button>
+            )}
+          </div>
           <h1 className="hero-title">{trip.title}</h1>
           <p className="hero-subtitle">{trip.heroSubtitle}</p>
         </div>

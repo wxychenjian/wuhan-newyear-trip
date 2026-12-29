@@ -9,6 +9,7 @@ import { FoodView } from './components/FoodView';
 import { HeroBanner } from './components/HeroBanner';
 import { ItineraryView } from './components/ItineraryView';
 import { LogisticsView } from './components/LogisticsView';
+import { PosterModal } from './components/PosterModal';
 import { TopHeader } from './components/TopHeader';
 import { TripsHubView } from './components/TripsHubView';
 import { BUILT_IN_TRIPS } from './data/trips';
@@ -27,6 +28,7 @@ export function App() {
   const [viewMode, setViewMode] = useState<AppViewMode>('trip');
   const [activeTripId, setActiveTripId] = useState<string>(BUILT_IN_TRIPS[0].id);
   const [activeTab, setActiveTab] = useState<TabId>('itinerary');
+  const [isPosterOpen, setIsPosterOpen] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [customTrips, setCustomTrips] = useState<CustomTrip[]>([]);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -137,6 +139,11 @@ export function App() {
         activeTab={activeTab}
         onToggleHub={() => setViewMode((prev) => (prev === 'hub' ? 'trip' : 'hub'))}
         onSelectTab={setActiveTab}
+        onOpenPoster={
+          viewMode === 'trip' && !isCustomActive && fallbackBuiltIn.posterImage
+            ? () => setIsPosterOpen(true)
+            : undefined
+        }
       />
 
       <main className={`main-content${viewMode === 'trip' && !isCustomActive ? '' : ' is-no-bottom-nav'}`}>
@@ -165,9 +172,14 @@ export function App() {
             />
           ) : (
             <>
-              <HeroBanner trip={fallbackBuiltIn} />
+              <HeroBanner
+                trip={fallbackBuiltIn}
+                onOpenPoster={
+                  fallbackBuiltIn.posterImage ? () => setIsPosterOpen(true) : undefined
+                }
+              />
               {activeTab === 'itinerary' && (
-                <ItineraryView key={fallbackBuiltIn.id} days={fallbackBuiltIn.itinerary} />
+                <ItineraryView key={fallbackBuiltIn.id} trip={fallbackBuiltIn} />
               )}
               {activeTab === 'logistics' && <LogisticsView trip={fallbackBuiltIn} />}
               {activeTab === 'food' && <FoodView key={fallbackBuiltIn.id} trip={fallbackBuiltIn} />}
@@ -192,7 +204,7 @@ export function App() {
       <footer className={`site-footer${viewMode === 'trip' && !isCustomActive ? '' : ' is-no-bottom-nav'}`}>
         <div className="container">
           {viewMode === 'hub'
-            ? '我们的旅途 · 双人旅行攻略手账，记录每一趟出发。'
+            ? '我们的旅途 · 家庭与双人旅行攻略手账，记录每一趟出发。'
             : isCustomActive && activeCustom
               ? `${activeCustom.title} · 我们的旅途手账。`
               : fallbackBuiltIn.footerNote}
@@ -201,6 +213,16 @@ export function App() {
 
       {viewMode === 'trip' && !isCustomActive && (
         <BottomNav activeTab={activeTab} onSelectTab={setActiveTab} />
+      )}
+
+      {fallbackBuiltIn.posterImage && (
+        <PosterModal
+          isOpen={isPosterOpen}
+          imageSrc={fallbackBuiltIn.posterImage}
+          title={`${fallbackBuiltIn.title} · 3天2晚长海报`}
+          downloadName="武汉元旦全家游3天2晚长海报.jpg"
+          onClose={() => setIsPosterOpen(false)}
+        />
       )}
     </div>
   );

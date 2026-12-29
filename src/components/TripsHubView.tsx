@@ -43,9 +43,9 @@ export function TripsHubView({
 }: TripsHubViewProps) {
   const [title, setTitle] = useState('');
   const [destination, setDestination] = useState('');
-  const [origin, setOrigin] = useState('合肥南');
+  const [origin, setOrigin] = useState('合肥');
   const [dateRange, setDateRange] = useState('');
-  const [travelers, setTravelers] = useState('夫妻 2 人');
+  const [travelers, setTravelers] = useState('一家 4 口');
   const [summary, setSummary] = useState('');
   const [isBusy, setIsBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);

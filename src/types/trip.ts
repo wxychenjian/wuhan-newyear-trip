@@ -58,6 +58,18 @@ export interface ScheduleItem {
   bookingRequired?: boolean;
   coupleNote?: string;
   routeLeg?: RouteLeg;
+  image?: string;
+  imageAlt?: string;
+  highlight?: string;
+  visualTags?: string[];
+  statusBadge?: string;
+  statusTone?: 'booked' | 'free' | 'paid' | 'drive';
+}
+
+export interface RouteNode {
+  icon: string;
+  label: string;
+  transitNote?: string;
 }
 
 export interface ItineraryDay {
@@ -72,6 +84,7 @@ export interface ItineraryDay {
   items: ScheduleItem[];
   weather?: DayWeather;
   dailyRouteTotal?: string;
+  routeNodes?: RouteNode[];
 }
 
 export interface TrainSegment {
@@ -84,6 +97,10 @@ export interface TrainSegment {
   priceRef: string;
   tip: string;
   candidates?: TrainCandidate[];
+  windowLabel?: string;
+  durationLabel?: string;
+  priceLabel?: string;
+  navUrl?: string;
 }
 
 export interface StationComparison {
@@ -133,6 +150,9 @@ export interface FoodSpot {
   priceForTwo: string;
   tip: string;
   orderTip: string;
+  image?: string;
+  imageAlt?: string;
+  tags?: string[];
 }
 
 export type ChecklistCategory = '行前预约' | '穿衣保暖' | '随身必备';
@@ -171,6 +191,14 @@ export interface BuiltInTripGuide {
   footerNote: string;
   weatherUpdatedAt?: string;
   weatherSummary?: string;
+  travelerCount?: number;
+  itineraryMeta?: string;
+  noteLabel?: string;
+  priceGroupLabel?: string;
+  transportSectionTitle?: string;
+  transportSectionMeta?: string;
+  totalBudgetLabel?: string;
+  posterImage?: string;
 }
 
 export interface CustomTrip {
