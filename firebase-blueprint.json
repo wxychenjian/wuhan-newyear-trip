@@ -1,18 +1,91 @@
 {
   "entities": {
+    "Trip": {
+      "title": "Trip",
+      "description": "User-created trip card synced across devices for planning future destinations.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user who owns this trip.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "Display title of the trip.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "destination": {
+          "type": "string",
+          "description": "Destination city or region.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "origin": {
+          "type": "string",
+          "description": "Departure city or station.",
+          "maxLength": 40
+        },
+        "dateRange": {
+          "type": "string",
+          "description": "Planned trip dates label.",
+          "maxLength": 60
+        },
+        "travelers": {
+          "type": "string",
+          "description": "Traveler summary label.",
+          "maxLength": 40
+        },
+        "summary": {
+          "type": "string",
+          "description": "Freeform trip notes or ideas.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore server timestamp recorded when the trip was created (must equal request.time)."
+        },
+        "updatedAt": {
+          "type": "object",
+          "description": "Firestore server timestamp recorded when the trip was last updated (must equal request.time)."
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "destination",
+        "origin",
+        "dateRange",
+        "travelers",
+        "summary",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "ChecklistItem": {
       "title": "Checklist Item",
-      "description": "Per-user trip preparation checklist item synced across devices.",
+      "description": "Per-user, per-trip preparation checklist item synced across devices.",
       "type": "object",
       "properties": {
         "ownerId": {
           "type": "string",
           "description": "Firebase Auth UID of the user who owns this checklist item.",
+          "minLength": 1,
           "maxLength": 128
+        },
+        "tripId": {
+          "type": "string",
+          "description": "Identifier of the built-in or custom trip this item belongs to.",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9_-]+$"
         },
         "text": {
           "type": "string",
-          "description": "Checklist item description shown to the user.",
+          "description": "Non-empty checklist item text shown to the user.",
+          "minLength": 1,
           "maxLength": 120
         },
         "category": {
@@ -29,25 +102,41 @@
           "description": "Whether the item was added by the user rather than seeded from defaults."
         },
         "order": {
-          "type": "number",
-          "description": "Display order index between 0 and 10000."
+          "type": "integer",
+          "description": "Integer display order index between 0 and 10000.",
+          "minimum": 0,
+          "maximum": 10000
         },
         "createdAt": {
-          "type": "string",
-          "description": "Firestore server timestamp recorded when the item was created."
+          "type": "object",
+          "description": "Firestore server timestamp recorded when the item was created (must equal request.time)."
         },
         "updatedAt": {
-          "type": "string",
-          "description": "Firestore server timestamp recorded when the item was last updated."
+          "type": "object",
+          "description": "Firestore server timestamp recorded when the item was last updated (must equal request.time)."
         }
       },
-      "required": ["ownerId", "text", "category", "done", "isCustom", "order", "createdAt", "updatedAt"]
+      "required": [
+        "ownerId",
+        "tripId",
+        "text",
+        "category",
+        "done",
+        "isCustom",
+        "order",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
+    "/trips/{tripId}": {
+      "schema": "Trip",
+      "description": "Flat collection of owner-scoped custom trip cards."
+    },
     "/checklistItems/{itemId}": {
       "schema": "ChecklistItem",
-      "description": "Flat collection of owner-scoped trip checklist items."
+      "description": "Flat collection of owner-scoped, trip-scoped preparation checklist items."
     }
   }
 }

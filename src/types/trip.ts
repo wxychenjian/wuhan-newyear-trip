@@ -1,5 +1,7 @@
 export type TabId = 'itinerary' | 'logistics' | 'food' | 'checklist';
 
+export type AppViewMode = 'trip' | 'hub';
+
 export interface TripOverviewItem {
   id: string;
   label: string;
@@ -78,7 +80,7 @@ export interface PracticalTip {
   urgent?: boolean;
 }
 
-export type FoodCategory = '全部' | '过早' | '湖北正餐' | '夜宵小吃' | '伴手礼';
+export type FoodCategory = '全部' | '早餐饮品' | '地道正餐' | '街头夜宵' | '伴手礼';
 
 export interface FoodSpot {
   id: string;
@@ -99,4 +101,41 @@ export interface ChecklistItem {
   category: ChecklistCategory;
   done: boolean;
   isCustom?: boolean;
+}
+
+export interface BuiltInTripGuide {
+  id: string;
+  title: string;
+  shortTitle: string;
+  destination: string;
+  origin: string;
+  dateRange: string;
+  travelers: string;
+  badge: string;
+  heroImage: string;
+  heroAlt: string;
+  heroKicker: string;
+  heroSubtitle: string;
+  overview: TripOverviewItem[];
+  itinerary: ItineraryDay[];
+  trainSegments: TrainSegment[];
+  stationComparisons: StationComparison[];
+  hotelAreas: HotelArea[];
+  budgetItems: BudgetItem[];
+  practicalTips: PracticalTip[];
+  foodTipBanner: string;
+  foodSpots: FoodSpot[];
+  defaultChecklist: ChecklistItem[];
+  footerNote: string;
+}
+
+export interface CustomTrip {
+  id: string;
+  ownerId: string;
+  title: string;
+  destination: string;
+  origin: string;
+  dateRange: string;
+  travelers: string;
+  summary: string;
 }

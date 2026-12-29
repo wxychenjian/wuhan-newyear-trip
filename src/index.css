@@ -1255,6 +1255,246 @@ button {
   font-weight: 600;
 }
 
+/* Trip Switcher Button in Header */
+.trip-switcher-btn {
+  min-height: 36px;
+  max-width: 170px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-secondary-soft);
+  color: var(--color-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.trip-switcher-btn:hover,
+.trip-switcher-btn.is-open {
+  background-color: var(--color-secondary);
+  color: #fff;
+}
+
+.main-content.is-no-bottom-nav {
+  padding-bottom: var(--space-10);
+}
+
+.site-footer.is-no-bottom-nav {
+  margin-bottom: 0;
+}
+
+/* Trips Hub View */
+.hub-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.hub-section {
+  min-width: 0;
+}
+
+.hub-subtitle {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-4);
+}
+
+.hub-trip-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  transition: box-shadow var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hub-trip-card.is-active {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.hub-trip-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: center 45%;
+}
+
+.hub-trip-body {
+  padding: var(--space-4) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.hub-trip-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.hub-trip-meta {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--color-ink-muted);
+}
+
+.hub-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.hub-open-btn {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-primary);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  align-self: flex-start;
+  transition: background-color var(--transition-fast);
+}
+
+.hub-open-btn:hover {
+  background-color: var(--color-primary-hover);
+}
+
+.hub-delete-btn {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  background-color: var(--color-surface-subtle);
+  color: var(--color-ink-muted);
+  border: 1px solid var(--color-border);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.hub-delete-btn:hover {
+  background-color: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.hub-empty {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background-color: var(--color-surface-subtle);
+  border: 1px dashed var(--color-border-strong);
+  font-size: 0.86rem;
+  color: var(--color-ink-secondary);
+}
+
+.hub-form-card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hub-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hub-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-3);
+}
+
+.hub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+  min-width: 0;
+}
+
+.hub-field input {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-strong);
+  background-color: var(--color-bg);
+  font-size: 0.92rem;
+  font-weight: 400;
+  color: var(--color-ink);
+}
+
+.hub-field input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+/* Custom Trip View */
+.custom-trip-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.custom-trip-banner {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.custom-trip-title {
+  margin: var(--space-1) 0;
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.custom-trip-meta {
+  margin: 0 0 var(--space-4);
+  font-size: 0.88rem;
+  color: var(--color-ink-muted);
+}
+
+.custom-note-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.custom-note-form .checklist-input {
+  flex: 1 1 200px;
+}
+
 /* View transition */
 .view-panel {
   animation: fade-rise 260ms var(--ease-out);
@@ -1275,6 +1515,10 @@ button {
 @media (min-width: 768px) {
   .container {
     padding-inline: var(--space-6);
+  }
+
+  .trip-switcher-btn {
+    max-width: 220px;
   }
 
   .desktop-nav {
@@ -1345,13 +1589,12 @@ button {
   }
 
   .logistics-grid,
-  .station-grid {
+  .station-grid,
+  .food-grid,
+  .hub-grid,
+  .hub-form-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-4);
-  }
-
-  .food-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -1364,3 +1607,4 @@ button {
     transition: none;
   }
 }
+

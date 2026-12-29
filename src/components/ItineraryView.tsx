@@ -1,22 +1,29 @@
 import { useState } from 'react';
-import { ITINERARY_DAYS } from '../data/tripData';
+import type { ItineraryDay } from '../types/trip';
 
-export function ItineraryView() {
-  const [selectedDay, setSelectedDay] = useState<number>(ITINERARY_DAYS[0].day);
-  const currentDay =
-    ITINERARY_DAYS.find((item) => item.day === selectedDay) ?? ITINERARY_DAYS[0];
+interface ItineraryViewProps {
+  days: ItineraryDay[];
+}
+
+export function ItineraryView({ days }: ItineraryViewProps) {
+  const [selectedDay, setSelectedDay] = useState<number>(days[0]?.day ?? 1);
+  const currentDay = days.find((item) => item.day === selectedDay) ?? days[0];
+
+  if (!currentDay) {
+    return null;
+  }
 
   return (
     <section className="view-panel" aria-labelledby="itinerary-heading">
       <div className="section-header">
         <h2 id="itinerary-heading" className="section-title">
-          三日详细行程
+          {days.length} 日详细行程
         </h2>
         <span className="section-meta">夫妻慢节奏 · 动线顺路不折返</span>
       </div>
 
       <div className="day-tabs" role="group" aria-label="选择日期">
-        {ITINERARY_DAYS.map((day) => {
+        {days.map((day) => {
           const isSelected = day.day === currentDay.day;
           return (
             <button

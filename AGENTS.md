@@ -12,15 +12,15 @@
 ## 目录结构
 
 - `index.html`：中文页面元信息、移动端视口（含 `viewport-fit=cover`）与字体引入
-- `public/images/`：静态图片资源（当前包含 `wuhan-hero.jpg`）
+- `public/images/`：静态图片资源（当前包含 `changsha-hero.jpg`）
 - `src/styles/tokens.css`：颜色、字体、间距、圆角、阴影与触控尺寸设计令牌
 - `src/index.css`：基础重置、响应式布局及组件样式
-- `src/types/trip.ts`：行程、美食、清单等 TypeScript 类型定义
-- `src/data/tripData.ts`：合肥南往返武汉 2027 元旦夫妻 3 天 2 晚详细攻略数据（后续可直接扩充或替换为 API）
-- `src/components/`：页面模块组件（`TopHeader`、`HeroBanner`、`ItineraryView`、`LogisticsView`、`FoodView`、`ChecklistView`、`BottomNav`）
+- `src/types/trip.ts`：多旅程、行程、美食、清单等 TypeScript 类型定义
+- `src/data/trips.ts`：内置精选攻略数据（当前为合肥南往返长沙 2027 元旦夫妻 3 天 2 晚）及新建旅途通用默认清单
+- `src/components/`：页面模块组件（`TopHeader`、`TripsHubView`、`CustomTripView`、`HeroBanner`、`ItineraryView`、`LogisticsView`、`FoodView`、`ChecklistView`、`BottomNav`）
 - `src/lib/firebase.ts`：Firebase Auth（Google 登录）与 Firestore Enterprise 初始化及错误处理
 - `server.js` / `.gcloudignore`：Cloud Run 生产静态与 SPA 回退服务及打包忽略配置
-- `firebase-blueprint.json` / `firestore.rules`：云端清单数据模型与按所有者隔离的安全规则
+- `firebase-blueprint.json` / `firestore.rules`：多旅程（`trips`、`checklistItems`）数据模型与按所有者隔离的安全规则
 - `.agents/environment.json`：云端环境自动安装配置（`npm ci`）
 - `.github/workflows/ci.yml`：CI 检查流程（`lint`、`tsc --noEmit`、`build`）
 

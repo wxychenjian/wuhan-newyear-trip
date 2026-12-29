@@ -1,22 +1,19 @@
 import { useState } from 'react';
-import {
-  BUDGET_ITEMS,
-  HOTEL_AREAS,
-  PRACTICAL_TIPS,
-  STATION_COMPARISONS,
-  TRAIN_SEGMENTS,
-} from '../data/tripData';
-import type { BudgetTier } from '../types/trip';
+import type { BudgetTier, BuiltInTripGuide } from '../types/trip';
+
+interface LogisticsViewProps {
+  trip: BuiltInTripGuide;
+}
 
 function formatCurrency(value: number): string {
   return `¥${value.toLocaleString('zh-CN')}`;
 }
 
-export function LogisticsView() {
+export function LogisticsView({ trip }: LogisticsViewProps) {
   const [tier, setTier] = useState<BudgetTier>('comfort');
 
-  const totalMin = BUDGET_ITEMS.reduce((sum, item) => sum + item[tier][0], 0);
-  const totalMax = BUDGET_ITEMS.reduce((sum, item) => sum + item[tier][1], 0);
+  const totalMin = trip.budgetItems.reduce((sum, item) => sum + item[tier][0], 0);
+  const totalMax = trip.budgetItems.reduce((sum, item) => sum + item[tier][1], 0);
 
   return (
     <section className="view-panel logistics-stack" aria-labelledby="logistics-heading">
@@ -24,13 +21,13 @@ export function LogisticsView() {
       <div className="logistics-block">
         <div className="section-header">
           <h2 id="logistics-heading" className="section-title">
-            合肥南 ⇄ 武汉高铁与选站建议
+            {trip.origin} ⇄ {trip.destination} 高铁与选站建议
           </h2>
           <span className="section-meta">具体班次与余票以 12306 实时为准</span>
         </div>
 
         <div className="logistics-grid">
-          {TRAIN_SEGMENTS.map((seg) => (
+          {trip.trainSegments.map((seg) => (
             <article key={seg.id} className="info-card">
               <div className="info-card-head">
                 <span className="tag-direction">{seg.direction}</span>
@@ -57,11 +54,11 @@ export function LogisticsView() {
         </div>
 
         <div className="station-grid">
-          {STATION_COMPARISONS.map((station) => (
+          {trip.stationComparisons.map((station, idx) => (
             <article key={station.id} className="station-card">
               <div className="info-card-head">
                 <h3 className="station-name">{station.station}</h3>
-                <span className={station.id === 'hankou' ? 'tag-primary' : 'tag-district'}>
+                <span className={idx === 0 ? 'tag-primary' : 'tag-district'}>
                   {station.badge}
                 </span>
               </div>
@@ -81,11 +78,11 @@ export function LogisticsView() {
         </div>
 
         <div className="logistics-grid">
-          {HOTEL_AREAS.map((hotel) => (
+          {trip.hotelAreas.map((hotel, idx) => (
             <article key={hotel.id} className="info-card">
               <div className="info-card-head">
                 <h3 className="info-card-title">{hotel.area}</h3>
-                <span className={hotel.id === 'jianghan' ? 'tag-primary' : 'tag-district'}>
+                <span className={idx === 0 ? 'tag-primary' : 'tag-district'}>
                   {hotel.tag}
                 </span>
               </div>
@@ -100,7 +97,7 @@ export function LogisticsView() {
       {/* 3. Budget Estimator */}
       <div className="logistics-block">
         <div className="section-header">
-          <h2 className="section-title">双人 3 天 2 晚预算参考</h2>
+          <h2 className="section-title">{trip.travelers}预算参考</h2>
           <div className="budget-toggle" role="group" aria-label="选择预算档位">
             <button
               id="budget-tier-comfort"
@@ -125,7 +122,7 @@ export function LogisticsView() {
 
         <div className="budget-panel">
           <ul className="budget-list">
-            {BUDGET_ITEMS.map((item) => (
+            {trip.budgetItems.map((item) => (
               <li key={item.id} className="budget-row">
                 <div className="budget-row-info">
                   <span className="budget-row-label">{item.label}</span>
@@ -156,12 +153,12 @@ export function LogisticsView() {
       {/* 4. Practical & Booking Tips */}
       <div className="logistics-block">
         <div className="section-header">
-          <h2 className="section-title">元旦必预约与避坑贴士</h2>
-          <span className="section-meta">出发前重点核对这 5 条</span>
+          <h2 className="section-title">必预约与避坑贴士</h2>
+          <span className="section-meta">出发前重点核对这 {trip.practicalTips.length} 条</span>
         </div>
 
         <div className="tips-list">
-          {PRACTICAL_TIPS.map((tip) => (
+          {trip.practicalTips.map((tip) => (
             <article key={tip.id} className={`tip-card${tip.urgent ? ' is-urgent' : ''}`}>
               <div className="tip-card-head">
                 <span className={tip.urgent ? 'tag-booking' : 'tag-category'}>{tip.tag}</span>

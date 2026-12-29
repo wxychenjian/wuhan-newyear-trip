@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { onAuthStateChanged, signOut } from 'firebase/auth';
 import type { User } from 'firebase/auth';
 import {
   collection,
@@ -15,16 +14,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { DEFAULT_CHECKLIST } from '../data/tripData';
-import {
-  OperationType,
-  auth,
-  db,
-  getStandaloneUrl,
-  handleFirestoreError,
-  isEmbeddedPreview,
-  signInWithGoogle,
-} from '../lib/firebase';
+import { OperationType, db, handleFirestoreError } from '../lib/firebase';
 import type { ChecklistCategory, ChecklistItem } from '../types/trip';
 
 const COLLECTION_NAME = 'checklistItems';
@@ -36,122 +26,111 @@ interface SyncedChecklistItem extends ChecklistItem {
 
 const VALID_CATEGORIES = new Set<ChecklistCategory>(['行前预约', '穿衣保暖', '随身必备']);
 
-function mapDefaultItems(): SyncedChecklistItem[] {
-  return DEFAULT_CHECKLIST.map((item, index) => ({
+interface ChecklistViewProps {
+  tripId: string;
+  defaultItems: ChecklistItem[];
+  heading?: string;
+  noteText?: string;
+  user: User | null;
+  onRequestSignIn: () => Promise<User | null>;
+  onSignOut: () => Promise<void>;
+  authError: string | null;
+  showStandaloneLink: boolean;
+  standaloneUrl: string;
+}
+
+function mapDefaults(items: ChecklistItem[]): SyncedChecklistItem[] {
+  return items.map((item, index) => ({
     ...item,
     isCustom: false,
     order: index,
   }));
 }
 
-function defaultDocId(uid: string, itemId: string): string {
-  return `${uid}_${itemId}`;
+function defaultDocId(uid: string, tripId: string, itemId: string): string {
+  return `${uid}_${tripId}_${itemId}`;
 }
 
-export function ChecklistView() {
-  const [user, setUser] = useState<User | null>(null);
-  const [items, setItems] = useState<SyncedChecklistItem[]>(mapDefaultItems);
+function customDocId(uid: string, tripId: string): string {
+  const rand = Math.random().toString(36).slice(2, 6);
+  return `${uid}_${tripId}_c_${Date.now()}_${rand}`;
+}
+
+export function ChecklistView({
+  tripId,
+  defaultItems,
+  heading = '双人行前与预约清单',
+  noteText = '提示：默认清单按当前旅途定制；登录后的勾选与自定义事项仅本人账号可见并按旅途隔离保存。',
+  user,
+  onRequestSignIn,
+  onSignOut,
+  authError,
+  showStandaloneLink,
+  standaloneUrl,
+}: ChecklistViewProps) {
+  const [items, setItems] = useState<SyncedChecklistItem[]>(() => mapDefaults(defaultItems));
   const [hasRemoteDocs, setHasRemoteDocs] = useState(false);
   const [draft, setDraft] = useState('');
   const [isBusy, setIsBusy] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
-  const [showStandaloneLink, setShowStandaloneLink] = useState(false);
-  const [standaloneUrl, setStandaloneUrl] = useState('');
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   useEffect(() => {
-    setStandaloneUrl(getStandaloneUrl());
-    let unsubSnapshot: (() => void) | null = null;
+    if (!user) {
+      return;
+    }
 
-    const unsubAuth = onAuthStateChanged(auth, (nextUser) => {
-      if (unsubSnapshot) {
-        unsubSnapshot();
-        unsubSnapshot = null;
-      }
-      setUser(nextUser);
-      setAuthError(null);
-      setShowStandaloneLink(false);
+    const itemsQuery = query(
+      collection(db, COLLECTION_NAME),
+      where('ownerId', '==', user.uid),
+    );
 
-      if (!nextUser) {
-        setHasRemoteDocs(false);
-        setItems(mapDefaultItems());
-        return;
-      }
-
-      const itemsQuery = query(
-        collection(db, COLLECTION_NAME),
-        where('ownerId', '==', nextUser.uid),
-      );
-
-      unsubSnapshot = onSnapshot(
-        itemsQuery,
-        (snapshot) => {
-          if (snapshot.empty) {
-            setHasRemoteDocs(false);
-            setItems(mapDefaultItems());
-            return;
+    const unsub = onSnapshot(
+      itemsQuery,
+      (snapshot) => {
+        const remoteItems: SyncedChecklistItem[] = [];
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data();
+          if (data.tripId !== tripId) return;
+          const rawCategory = data.category as ChecklistCategory;
+          const category: ChecklistCategory = VALID_CATEGORIES.has(rawCategory)
+            ? rawCategory
+            : '随身必备';
+          if (typeof data.text === 'string' && typeof data.done === 'boolean') {
+            remoteItems.push({
+              id: docSnap.id,
+              text: data.text,
+              category,
+              done: data.done,
+              isCustom: Boolean(data.isCustom),
+              order: typeof data.order === 'number' ? data.order : 9999,
+            });
           }
+        });
 
-          const remoteItems: SyncedChecklistItem[] = [];
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            const rawCategory = data.category as ChecklistCategory;
-            const category: ChecklistCategory = VALID_CATEGORIES.has(rawCategory)
-              ? rawCategory
-              : '随身必备';
-            if (typeof data.text === 'string' && typeof data.done === 'boolean') {
-              remoteItems.push({
-                id: docSnap.id,
-                text: data.text,
-                category,
-                done: data.done,
-                isCustom: Boolean(data.isCustom),
-                order: typeof data.order === 'number' ? data.order : 9999,
-              });
-            }
-          });
-          remoteItems.sort((a, b) => a.order - b.order);
-          setHasRemoteDocs(true);
-          setItems(remoteItems);
-        },
-        (err) => {
-          setStatusNotice('清单暂时无法同步，请稍后刷新页面重试。');
-          try {
-            handleFirestoreError(err, OperationType.LIST, COLLECTION_NAME);
-          } catch {
-            // Structured error already logged inside handleFirestoreError.
-          }
-        },
-      );
-    });
+        if (remoteItems.length === 0) {
+          setHasRemoteDocs(false);
+          setItems(mapDefaults(defaultItems));
+          return;
+        }
+
+        remoteItems.sort((a, b) => a.order - b.order);
+        setHasRemoteDocs(true);
+        setItems(remoteItems);
+      },
+      (err) => {
+        setStatusNotice('清单暂时无法同步，请稍后刷新页面重试。');
+        try {
+          handleFirestoreError(err, OperationType.LIST, COLLECTION_NAME);
+        } catch {
+          // Structured error already logged inside handleFirestoreError.
+        }
+      },
+    );
 
     return () => {
-      if (unsubSnapshot) unsubSnapshot();
-      unsubAuth();
+      unsub();
     };
-  }, []);
-
-  async function ensureSignedInUser(): Promise<User | null> {
-    if (auth.currentUser) {
-      return auth.currentUser;
-    }
-    setAuthError(null);
-    setStatusNotice(null);
-    setShowStandaloneLink(false);
-
-    const result = await signInWithGoogle();
-    if (!result.user) {
-      if (result.errorMessage) {
-        setAuthError(result.errorMessage);
-      }
-      if (result.showStandaloneLink || isEmbeddedPreview()) {
-        setShowStandaloneLink(true);
-        setStandaloneUrl(result.standaloneUrl || getStandaloneUrl());
-      }
-      return null;
-    }
-    return result.user;
-  }
+  }, [user, tripId, defaultItems]);
 
   async function seedDefaultsForUser(
     uid: string,
@@ -159,11 +138,12 @@ export function ChecklistView() {
     extraItemText?: string,
   ): Promise<void> {
     const batch = writeBatch(db);
-    DEFAULT_CHECKLIST.forEach((def, index) => {
-      const ref = doc(db, COLLECTION_NAME, defaultDocId(uid, def.id));
+    defaultItems.forEach((def, index) => {
+      const ref = doc(db, COLLECTION_NAME, defaultDocId(uid, tripId, def.id));
       const done = toggleDefaultId === def.id ? !def.done : def.done;
       batch.set(ref, {
         ownerId: uid,
+        tripId,
         text: def.text,
         category: def.category,
         done,
@@ -175,14 +155,15 @@ export function ChecklistView() {
     });
 
     if (extraItemText) {
-      const customRef = doc(collection(db, COLLECTION_NAME));
+      const customRef = doc(db, COLLECTION_NAME, customDocId(uid, tripId));
       batch.set(customRef, {
         ownerId: uid,
+        tripId,
         text: extraItemText,
         category: '随身必备',
         done: false,
         isCustom: true,
-        order: DEFAULT_CHECKLIST.length,
+        order: defaultItems.length,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -193,8 +174,9 @@ export function ChecklistView() {
 
   async function handleSignInClick() {
     setIsBusy(true);
+    setStatusNotice(null);
     try {
-      await ensureSignedInUser();
+      await onRequestSignIn();
     } finally {
       setIsBusy(false);
     }
@@ -202,10 +184,11 @@ export function ChecklistView() {
 
   async function handleSignOutClick() {
     setIsBusy(true);
-    setAuthError(null);
     setStatusNotice(null);
     try {
-      await signOut(auth);
+      await onSignOut();
+      setHasRemoteDocs(false);
+      setItems(mapDefaults(defaultItems));
     } finally {
       setIsBusy(false);
     }
@@ -215,7 +198,7 @@ export function ChecklistView() {
     setIsBusy(true);
     setStatusNotice(null);
     try {
-      const currentUser = await ensureSignedInUser();
+      const currentUser = user ?? (await onRequestSignIn());
       if (!currentUser) return;
 
       const itemsQuery = query(
@@ -223,19 +206,20 @@ export function ChecklistView() {
         where('ownerId', '==', currentUser.uid),
       );
       const snap = hasRemoteDocs ? null : await getDocs(itemsQuery);
+      const tripDocs = snap ? snap.docs.filter((d) => d.data().tripId === tripId) : [];
 
-      if (!hasRemoteDocs && (!snap || snap.empty)) {
+      if (!hasRemoteDocs && tripDocs.length === 0) {
         await seedDefaultsForUser(currentUser.uid, item.id);
         return;
       }
 
       const targetId = item.id.startsWith(`${currentUser.uid}_`)
         ? item.id
-        : defaultDocId(currentUser.uid, item.id);
+        : defaultDocId(currentUser.uid, tripId, item.id);
 
       let currentDone = item.done;
-      if (snap && !snap.empty) {
-        const matched = snap.docs.find((d) => d.id === item.id || d.id === targetId);
+      if (tripDocs.length > 0) {
+        const matched = tripDocs.find((d) => d.id === item.id || d.id === targetId);
         if (matched) {
           currentDone = Boolean(matched.data().done);
           await updateDoc(matched.ref, {
@@ -246,8 +230,7 @@ export function ChecklistView() {
         }
       }
 
-      const targetRef = doc(db, COLLECTION_NAME, item.id);
-      await updateDoc(targetRef, {
+      await updateDoc(doc(db, COLLECTION_NAME, targetId), {
         done: !currentDone,
         updatedAt: serverTimestamp(),
       });
@@ -264,7 +247,7 @@ export function ChecklistView() {
   }
 
   async function handleDelete(item: SyncedChecklistItem) {
-    if (!auth.currentUser) return;
+    if (!user) return;
     setIsBusy(true);
     setStatusNotice(null);
     try {
@@ -285,7 +268,7 @@ export function ChecklistView() {
     setIsBusy(true);
     setStatusNotice(null);
     try {
-      const currentUser = await ensureSignedInUser();
+      const currentUser = user ?? (await onRequestSignIn());
       if (!currentUser) return;
 
       const itemsQuery = query(
@@ -293,23 +276,24 @@ export function ChecklistView() {
         where('ownerId', '==', currentUser.uid),
       );
       const snap = await getDocs(itemsQuery);
+      const tripDocs = snap.docs.filter((d) => d.data().tripId === tripId);
 
-      if (snap.empty) {
+      if (tripDocs.length === 0) {
         await seedDefaultsForUser(currentUser.uid);
         return;
       }
 
       const batch = writeBatch(db);
-      const existingById = new Map(snap.docs.map((d) => [d.id, d]));
+      const existingById = new Map(tripDocs.map((d) => [d.id, d]));
 
-      snap.docs.forEach((docSnap) => {
+      tripDocs.forEach((docSnap) => {
         if (docSnap.data().isCustom) {
           batch.delete(docSnap.ref);
         }
       });
 
-      DEFAULT_CHECKLIST.forEach((def, index) => {
-        const docId = defaultDocId(currentUser.uid, def.id);
+      defaultItems.forEach((def, index) => {
+        const docId = defaultDocId(currentUser.uid, tripId, def.id);
         const existing = existingById.get(docId);
         if (existing) {
           batch.update(existing.ref, {
@@ -322,6 +306,7 @@ export function ChecklistView() {
         } else {
           batch.set(doc(db, COLLECTION_NAME, docId), {
             ownerId: currentUser.uid,
+            tripId,
             text: def.text,
             category: def.category,
             done: false,
@@ -358,7 +343,7 @@ export function ChecklistView() {
     setIsBusy(true);
     setStatusNotice(null);
     try {
-      const currentUser = await ensureSignedInUser();
+      const currentUser = user ?? (await onRequestSignIn());
       if (!currentUser) return;
 
       const itemsQuery = query(
@@ -366,19 +351,25 @@ export function ChecklistView() {
         where('ownerId', '==', currentUser.uid),
       );
       const snap = hasRemoteDocs ? null : await getDocs(itemsQuery);
+      const tripDocs = snap ? snap.docs.filter((d) => d.data().tripId === tripId) : [];
 
-      if (!hasRemoteDocs && (!snap || snap.empty)) {
+      if (!hasRemoteDocs && tripDocs.length === 0) {
         await seedDefaultsForUser(currentUser.uid, undefined, text);
         setDraft('');
         return;
       }
 
-      const maxOrder = items.reduce((max, item) => (item.order > max ? item.order : max), -1);
-      const nextOrder = Math.min(maxOrder + 1, 10000);
-      const newDocRef = doc(collection(db, COLLECTION_NAME));
+      const sourceOrders =
+        tripDocs.length > 0
+          ? tripDocs.map((d) => (typeof d.data().order === 'number' ? Number(d.data().order) : 0))
+          : items.map((item) => item.order);
+      const maxOrder = sourceOrders.reduce((max, ord) => (ord > max ? ord : max), -1);
+      const nextOrder = Math.min(Math.trunc(maxOrder) + 1, 10000);
+      const newDocRef = doc(collection(db, COLLECTION_NAME), customDocId(currentUser.uid, tripId));
 
       await setDoc(newDocRef, {
         ownerId: currentUser.uid,
+        tripId,
         text,
         category: '随身必备',
         done: false,
@@ -400,15 +391,16 @@ export function ChecklistView() {
     }
   }
 
-  const completedCount = items.filter((item) => item.done).length;
-  const totalCount = items.length;
+  const displayItems = user ? items : mapDefaults(defaultItems);
+  const completedCount = displayItems.filter((item) => item.done).length;
+  const totalCount = displayItems.length;
   const progressPercent = totalCount === 0 ? 0 : Math.round((completedCount / totalCount) * 100);
 
   return (
     <section className="view-panel" aria-labelledby="checklist-heading">
       <div className="section-header">
         <h2 id="checklist-heading" className="section-title">
-          双人行前与预约清单
+          {heading}
         </h2>
         <span className="section-meta">{user ? '已同步至个人账号' : '登录后云端保存进度'}</span>
       </div>
@@ -514,7 +506,7 @@ export function ChecklistView() {
       </form>
 
       <ul className="checklist-list">
-        {items.map((item) => (
+        {displayItems.map((item) => (
           <li key={item.id} className={`checklist-row${item.done ? ' is-done' : ''}`}>
             <label className="checklist-label">
               <input
@@ -544,9 +536,7 @@ export function ChecklistView() {
         ))}
       </ul>
 
-      <p className="checklist-note">
-        提示：默认包含合肥往返高铁、湖北省博物馆 17:18 抢票及元旦保暖事项；登录后的进度仅本人账号可见并自动同步。
-      </p>
+      <p className="checklist-note">{noteText}</p>
     </section>
   );
 }

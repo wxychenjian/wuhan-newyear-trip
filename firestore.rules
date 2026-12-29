@@ -1,21 +1,33 @@
 rules_version = '2';
 
 // Assumed Data Model:
-// Collection checklistItems (ID: string, e.g. {uid}_{defaultId} or auto-generated ID)
-//   - ownerId: string (required, immutable, 1..128 chars, must equal request.auth.uid)
-//   - text: string (required, 1..120 chars)
+// Collection trips (ID: {uid}_trip_{suffix}, <= 200 chars)
+//   - ownerId: string (required, immutable, 1..128 chars, equals request.auth.uid)
+//   - title: string (required, 1..80 chars, contains non-whitespace)
+//   - destination: string (required, 1..40 chars, contains non-whitespace)
+//   - origin: string (required, 0..40 chars)
+//   - dateRange: string (required, 0..60 chars)
+//   - travelers: string (required, 0..40 chars)
+//   - summary: string (required, 0..500 chars)
+//   - createdAt: timestamp (required, immutable, equals request.time on create)
+//   - updatedAt: timestamp (required, equals request.time on create/update)
+//
+// Collection checklistItems (ID: {uid}_{tripId}_{itemSuffix}, <= 240 chars)
+//   - ownerId: string (required, immutable, 1..128 chars, equals request.auth.uid)
+//   - tripId: string (required, immutable, 1..120 chars, matches ^[A-Za-z0-9_-]+$)
+//   - text: string (required, 1..120 chars, contains non-whitespace)
 //   - category: string (required, enum: '行前预约' | '穿衣保暖' | '随身必备')
 //   - done: bool (required)
 //   - isCustom: bool (required, immutable)
-//   - order: number (required, 0 <= order <= 10000)
-//   - createdAt: timestamp (required, immutable)
-//   - updatedAt: timestamp (required)
+//   - order: int (required, 0 <= order <= 10000)
+//   - createdAt: timestamp (required, immutable, equals request.time on create)
+//   - updatedAt: timestamp (required, equals request.time on create/update)
 //
 // Access Matrix:
-// Collection checklistItems:
+// Both trips and checklistItems:
 //   - get, list: authenticated owner only (resource.data.ownerId == request.auth.uid)
-//   - create: authenticated owner only (request.resource.data.ownerId == request.auth.uid) + schema validation
-//   - update: authenticated owner only + immutable ['ownerId', 'isCustom', 'createdAt'] + schema validation
+//   - create: authenticated owner only + owner-prefixed doc ID + server timestamps + strict schema validation
+//   - update: authenticated owner only + immutable ownership/creation fields + server updatedAt + strict schema validation
 //   - delete: authenticated owner only (resource.data.ownerId == request.auth.uid)
 // All other paths: denied by default.
 
@@ -23,6 +35,12 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    function hasOwnerDocIdPrefix(docId, maxLen) {
+      return docId.size() <= maxLen
+        && docId.size() > request.auth.uid.size() + 1
+        && docId[0:request.auth.uid.size() + 1] == request.auth.uid + '_';
     }
 
     function hasRequiredFields(fields) {
@@ -37,28 +55,79 @@ service cloud.firestore {
       return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
     }
 
+    function isNonEmptyText(value, maxLen) {
+      return value is string
+        && value.size() >= 1
+        && value.size() <= maxLen
+        && value.matches('.*\\S.*');
+    }
+
+    function isOptionalText(value, maxLen) {
+      return value is string
+        && value.size() <= maxLen;
+    }
+
+    function isValidTrip(data) {
+      return hasRequiredFields(['ownerId', 'title', 'destination', 'origin', 'dateRange', 'travelers', 'summary', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'title', 'destination', 'origin', 'dateRange', 'travelers', 'summary', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId.size() >= 1
+        && data.ownerId.size() <= 128
+        && isNonEmptyText(data.title, 80)
+        && isNonEmptyText(data.destination, 40)
+        && isOptionalText(data.origin, 40)
+        && isOptionalText(data.dateRange, 60)
+        && isOptionalText(data.travelers, 40)
+        && isOptionalText(data.summary, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     function isValidChecklistCategory(category) {
       return category is string
         && category in ['行前预约', '穿衣保暖', '随身必备'];
     }
 
     function isValidChecklistItem(data) {
-      return hasRequiredFields(['ownerId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
-        && hasOnlyAllowedFields(['ownerId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
+      return hasRequiredFields(['ownerId', 'tripId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
+        && hasOnlyAllowedFields(['ownerId', 'tripId', 'text', 'category', 'done', 'isCustom', 'order', 'createdAt', 'updatedAt'])
         && data.ownerId is string
         && data.ownerId.size() >= 1
         && data.ownerId.size() <= 128
-        && data.text is string
-        && data.text.size() >= 1
-        && data.text.size() <= 120
+        && data.tripId is string
+        && data.tripId.size() >= 1
+        && data.tripId.size() <= 120
+        && data.tripId.matches('^[A-Za-z0-9_-]+$')
+        && isNonEmptyText(data.text, 120)
         && isValidChecklistCategory(data.category)
         && data.done is bool
         && data.isCustom is bool
-        && data.order is number
+        && data.order is int
         && data.order >= 0
         && data.order <= 10000
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
+    }
+
+    match /trips/{tripId} {
+      allow get, list: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isAuthenticated()
+        && hasOwnerDocIdPrefix(tripId, 200)
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
+        && isValidTrip(request.resource.data);
+
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && areImmutableFieldsUnchanged(['ownerId', 'createdAt'])
+        && request.resource.data.updatedAt == request.time
+        && isValidTrip(request.resource.data);
+
+      allow delete: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid;
     }
 
     match /checklistItems/{itemId} {
@@ -66,12 +135,16 @@ service cloud.firestore {
         && resource.data.ownerId == request.auth.uid;
 
       allow create: if isAuthenticated()
+        && hasOwnerDocIdPrefix(itemId, 240)
         && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time
         && isValidChecklistItem(request.resource.data);
 
       allow update: if isAuthenticated()
         && resource.data.ownerId == request.auth.uid
-        && areImmutableFieldsUnchanged(['ownerId', 'isCustom', 'createdAt'])
+        && areImmutableFieldsUnchanged(['ownerId', 'tripId', 'isCustom', 'createdAt'])
+        && request.resource.data.updatedAt == request.time
         && isValidChecklistItem(request.resource.data);
 
       allow delete: if isAuthenticated()
